@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#1e1b4b" />
+<title>С Днём Рождения, Диана 🎂</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/framer-motion@10.18.0/dist/framer-motion.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+<style>
+  html, body, #root {
+    margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  * { -webkit-tap-highlight-color: transparent; }
+  
+  /* ЗЕРНИСТОСТЬ через CSS — гарантированно работает */
+  .grain-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0.18;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1, 0 0 0 0 1, 0 0 0 0 1, 0 0 0 1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/></svg>");
+    background-size: 300px 300px;
+  }
+  
+  #loader {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 20px;
+    background: linear-gradient(135deg, #1e1b4b 0%, #581c87 50%, #831843 100%);
+    color: white; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase;
+    z-index: 9999; padding: 20px; text-align: center;
+  }
+  #loader-spinner {
+    width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.2); border-top-color: white;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="loader">
+  <div id="loader-spinner"></div>
+  <div id="loader-text">подготовка...</div>
+</div>
+
+<script>
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    if (loader && loader.style.display !== 'none') {
+      document.getElementById('loader-text').innerHTML = 'не удалось загрузить.<br/>проверь интернет и обнови';
+    }
+  }, 20000);
+  window.addEventListener('error', (e) => {
+    const loader = document.getElementById('loader');
+    if (loader && loader.style.display !== 'none') {
+      document.getElementById('loader-text').innerHTML = 'ошибка: ' + (e.message || 'неизвестно');
+    }
+  });
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo } = React;
+const { motion, AnimatePresence } = Motion;
+
+document.getElementById('loader').style.display = 'none';
+
+const NAME = "Диана";
+const AGE = 22;
+const SIGNATURE = "С любовью, Данечка";
+const DATE = "23.06.2026";
+
+const LOVE_PHRASES = [
+  'Я люблю тебя', 'I love you', 'Te amo', "Je t'aime", 'Ich liebe dich',
+  'Ti amo', '我爱你', '愛してる', '사랑해', 'أحبك', 'Σ’ αγαπώ', 'Eu te amo',
+  'Jag älskar dig', 'Te quiero', 'Aishiteru', 'Kocham cię', 'Seni seviyorum'
+];
+
+const WISHES = [
+  "Чтобы каждое утро начиналось с улыбки",
+  "Море новых впечатлений и путешествий",
+  "Здоровья тебе и всем твоим близким",
+  "Исполнения самой заветной мечты",
+  "Чтобы рядом всегда были любимые люди",
+  "Уютных вечеров и вкусного кофе",
+  "Лёгкости в любых начинаниях",
+  "Бесконечных поводов для смеха",
+  "Тёплого солнца и мягких закатов",
+  "Чтобы любая дорога вела к счастью",
+  "Тысячи маленьких радостей каждый день",
+  "Огромного букета любви и нежности",
+];
+
+const SCENES = ['intro', 'cake', 'wishes', 'languages', 'predictions', 'final', 'outro'];
+const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
+const EASE_SPRING = [0.34, 1.56, 0.64, 1];
+
+const SVGProps = (size = 24, strokeWidth = 2) => ({
+  width: size, height: size, viewBox: "0 0 24 24", fill: "none",
+  stroke: "currentColor", strokeWidth, strokeLinecap: "round", strokeLinejoin: "round"
+});
+const Heart = ({ className = '', style = {}, fill = false, strokeWidth = 2 }) => (
+  <svg {...SVGProps(24, strokeWidth)} className={className} style={style} fill={fill ? 'currentColor' : 'none'}>
+    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+  </svg>
+);
+const Cake = ({ className = '', strokeWidth = 2 }) => (
+  <svg {...SVGProps(24, strokeWidth)} className={className}>
+    <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>
+    <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/>
+    <path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/>
+  </svg>
+);
+const RotateCcw = ({ className = '', strokeWidth = 2 }) => (
+  <svg {...SVGProps(24, strokeWidth)} className={className}>
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
+  </svg>
+);
+
+const FE_BASE = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets';
+const fluentUrl = (name, file) => `${FE_BASE}/${encodeURIComponent(name)}/3D/${file}_3d.png`;
+const ICONS = {
+  cake: fluentUrl('Birthday cake', 'birthday_cake'),
+  balloon: fluentUrl('Balloon', 'balloon'),
+  gift: fluentUrl('Wrapped gift', 'wrapped_gift'),
+  cupcake: fluentUrl('Cupcake', 'cupcake'),
+  sparklingHeart: fluentUrl('Sparkling heart', 'sparkling_heart'),
+  shortcake: fluentUrl('Shortcake', 'shortcake'),
+  ribbon: fluentUrl('Ribbon', 'ribbon'),
+  lollipop: fluentUrl('Lollipop', 'lollipop'),
+  twoHearts: fluentUrl('Two hearts', 'two_hearts'),
+  partyPopper: fluentUrl('Party popper', 'party_popper'),
+  glowingStar: fluentUrl('Glowing star', 'glowing_star'),
+  sparkles: fluentUrl('Sparkles', 'sparkles'),
+  dizzy: fluentUrl('Dizzy', 'dizzy'),
+  crystalBall: fluentUrl('Crystal ball', 'crystal_ball'),
+  candle: fluentUrl('Candle', 'candle'),
+  chocolate: fluentUrl('Chocolate bar', 'chocolate_bar'),
+  eye: fluentUrl('Eye', 'eye'),
+  kiss: fluentUrl('Kiss mark', 'kiss_mark'),
+};
+const Emoji3D = ({ src, size = 32, style = {} }) => (
+  <img src={src} width={size} height={size} loading="eager" draggable={false}
+    style={{ width: size, height: size, objectFit: 'contain', userSelect: 'none', WebkitUserDrag: 'none', pointerEvents: 'none', ...style }}
+    alt="" />
+);
+
+const PredictionsConfig = [
+  { icon: ICONS.chocolate, text: 'Сегодня тебя ждёт что-то очень сладкое...' },
+  { icon: ICONS.sparkles, text: 'Один миг ты захочешь сохранить навсегда — буквально' },
+  { icon: ICONS.eye, text: 'Твой взгляд сегодня будет особенно выразительным' },
+  { icon: ICONS.kiss, text: 'А улыбка будет сиять ярче обычного' },
+];
+const FINAL_MESSAGE = "Ты самый важный человек в моей жизни. Спасибо, что ты есть. Я люблю тебя бесконечно ❤️";
+
+function SplashScreen({ progress, onReady }) {
+  const [exiting, setExiting] = useState(false);
+  useEffect(() => {
+    if (progress >= 100) {
+      const t = setTimeout(() => { setExiting(true); setTimeout(() => onReady(), 800); }, 400);
+      return () => clearTimeout(t);
+    }
+  }, [progress, onReady]);
+  return (
+    <motion.div initial={{ opacity: 1 }} animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.1 : 1, filter: exiting ? 'blur(20px)' : 'blur(0px)' }} transition={{ duration: 0.8, ease: EASE_OUT_EXPO }}
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
+      style={{ background: 'linear-gradient(135deg, #1e1b4b 0%, #581c87 50%, #831843 100%)' }}>
+      <motion.div animate={{ x: [0, 30, 0], y: [0, -20, 0], opacity: [0.4, 0.7, 0.4] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} className="absolute top-1/4 left-1/4 w-64 h-64 bg-fuchsia-500/40 rounded-full blur-3xl" />
+      <motion.div animate={{ x: [0, -25, 0], y: [0, 20, 0], opacity: [0.4, 0.6, 0.4] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-violet-500/40 rounded-full blur-3xl" />
+      <div className="relative z-10 flex flex-col items-center px-8">
+        <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ duration: 1, ease: EASE_SPRING, delay: 0.2 }} className="relative mb-12">
+          {[0, 1, 2].map(i => (
+            <motion.div key={i} className="absolute inset-0 flex items-center justify-center"
+              animate={{ scale: [1, 2.5], opacity: [0.5, 0] }}
+              transition={{ duration: 2.5, delay: i * 0.8, repeat: Infinity, ease: 'easeOut' }}>
+              <div className="w-20 h-20 rounded-full border-2 border-rose-300/60" />
+            </motion.div>
+          ))}
+          <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} className="relative z-10">
+            <Emoji3D src={ICONS.sparklingHeart} size={80} />
+          </motion.div>
+        </motion.div>
+        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8 }} className="text-white/90 text-sm tracking-[0.3em] uppercase mb-2 font-light">для тебя</motion.p>
+        <motion.h1 initial={{ opacity: 0, y: 10, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.7, duration: 1, ease: EASE_OUT_EXPO }}
+          className="text-white text-3xl font-light italic mb-12" style={{ textShadow: '0 4px 20px rgba(255, 255, 255, 0.3)' }}>{NAME}</motion.h1>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 0.6 }} className="w-48 h-[2px] bg-white/15 rounded-full overflow-hidden">
+          <motion.div className="h-full rounded-full" style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #f9a8d4 0%, #fbbf24 100%)', boxShadow: '0 0 8px rgba(251, 191, 36, 0.6)' }} transition={{ duration: 0.4, ease: 'easeOut' }} />
+        </motion.div>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: 0.6 }} className="text-white/50 text-[10px] tracking-[0.25em] uppercase mt-4 font-medium">
+          {progress < 100 ? 'подготовка...' : 'почти готово'}
+        </motion.p>
+      </div>
+    </motion.div>
+  );
+}
+
+function BirthdayCard() {
+  const [page, setPage] = useState(0);
+  const [canAdvance, setCanAdvance] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [resetKey, setResetKey] = useState(0);
+  const totalPages = SCENES.length;
+
+  useEffect(() => {
+    const urls = Object.values(ICONS);
+    let loaded = 0;
+    const total = urls.length;
+    const minTime = Date.now() + 1500;
+    urls.forEach(url => {
+      const img = new Image();
+      const done = () => { loaded++; setProgress((loaded / total) * 100); };
+      img.onload = done; img.onerror = done; img.src = url;
+    });
+    const interval = setInterval(() => {
+      if (loaded >= total && Date.now() >= minTime) { clearInterval(interval); setProgress(100); }
+    }, 100);
+    return () => clearInterval(interval);
+  }, []);
+
+  const goNext = () => { if (canAdvance && page < totalPages - 1) setPage(p => p + 1); };
+  const goPrev = () => { if (page > 0) setPage(p => p - 1); };
+  const handleRestart = () => { setPage(0); setResetKey(k => k + 1); };
+  const handleDragEnd = (_, info) => {
+    if (info.offset.x < -60) goNext();
+    else if (info.offset.x > 60) goPrev();
+  };
+
+  useEffect(() => {
+    const prevent = e => e.preventDefault();
+    document.addEventListener('gesturestart', prevent);
+    document.body.style.overscrollBehavior = 'none';
+    return () => { document.removeEventListener('gesturestart', prevent); document.body.style.overscrollBehavior = ''; };
+  }, []);
+
+  const scene = SCENES[page];
+
+  return (
+    <div className="fixed inset-0 overflow-hidden select-none bg-black" style={{ touchAction: 'pan-y', WebkitTouchCallout: 'none' }}>
+      <AnimatePresence>
+        {loading && <SplashScreen key="splash" progress={progress} onReady={() => setLoading(false)} />}
+      </AnimatePresence>
+      <motion.div key={resetKey} drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.15} onDragEnd={handleDragEnd} className="relative h-full w-full">
+        <AnimatePresence mode="wait">
+          {scene === 'intro' && <Intro key="intro" />}
+          {scene === 'cake' && <CakeScene key="cake" setCanAdvance={setCanAdvance} />}
+          {scene === 'wishes' && <Wishes key="wishes" onComplete={goNext} />}
+          {scene === 'languages' && <Languages key="languages" />}
+          {scene === 'predictions' && <Predictions key="predictions" />}
+          {scene === 'final' && <Final key="final" />}
+          {scene === 'outro' && <Outro key="outro" onRestart={handleRestart} />}
+        </AnimatePresence>
+      </motion.div>
+
+      {/* ТОЧКИ-ИНДИКАТОРЫ — ИСПРАВЛЕНО */}
+      {!loading && (
+        <div 
+          className="absolute left-0 right-0 flex justify-center gap-1.5"
+          style={{ 
+            bottom: 'max(20px, env(safe-area-inset-bottom))',
+            zIndex: 60
+          }}
+        >
+          {Array.from({ length: totalPages }).map((_, i) => {
+            let bgColor = 'rgba(255, 255, 255, 0.25)';
+            let width = '6px';
+            if (i === page) {
+              bgColor = 'rgba(255, 255, 255, 1)';
+              width = '32px';
+            } else if (i < page) {
+              bgColor = 'rgba(255, 255, 255, 0.6)';
+            }
+            return (
+              <button
+                key={i}
+                onClick={() => i < page && setPage(i)}
+                aria-label={`Страница ${i + 1}`}
+                style={{
+                  height: '6px',
+                  width,
+                  borderRadius: '999px',
+                  backgroundColor: bgColor,
+                  border: 'none',
+                  padding: 0,
+                  transition: 'all 0.5s ease',
+                  cursor: 'pointer',
+                  WebkitTapHighlightColor: 'transparent',
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {!loading && page === 0 && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.4, duration: 1 }}
+          className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ zIndex: 60 }}>
+          <motion.div animate={{ x: [0, 8, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+            className="text-white/70 text-2xl">→</motion.div>
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+const IntroWrap = ({ children }) => (
+  <motion.div initial={{ opacity: 0, scale: 1.05, filter: 'blur(8px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.96, filter: 'blur(6px)' }} transition={{ duration: 0.7, ease: EASE_OUT_EXPO }} className="absolute inset-0 overflow-hidden">{children}</motion.div>
+);
+const CakeWrap = ({ children }) => (
+  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 0.6, ease: EASE_OUT_EXPO }} className="absolute inset-0 overflow-hidden">
+    <motion.div initial={{ opacity: 0.8, scale: 0.5 }} animate={{ opacity: 0, scale: 3 }} transition={{ duration: 1.2, ease: 'easeOut' }} className="absolute inset-0 pointer-events-none" style={{ zIndex: 30, background: 'radial-gradient(circle at center, rgba(254, 243, 199, 0.9) 0%, transparent 60%)' }} />
+    {children}
+  </motion.div>
+);
+const WishesWrap = ({ children }) => (
+  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 1.2, ease: EASE_OUT_EXPO }} className="absolute inset-0 overflow-hidden bg-black">{children}</motion.div>
+);
+const LanguagesWrap = ({ children }) => (
+  <motion.div initial={{ opacity: 0, scale: 0.4, filter: 'blur(20px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 1.3, filter: 'blur(15px)' }} transition={{ duration: 0.9, ease: EASE_OUT_EXPO }} className="absolute inset-0 overflow-hidden">{children}</motion.div>
+);
+const PredictionsWrap = ({ children }) => (
+  <motion.div initial={{ opacity: 0, rotate: -3, filter: 'blur(15px)', scale: 1.1 }} animate={{ opacity: 1, rotate: 0, filter: 'blur(0px)', scale: 1 }} exit={{ opacity: 0, rotate: 3, filter: 'blur(10px)', scale: 0.95 }} transition={{ duration: 1, ease: EASE_OUT_EXPO }} className="absolute inset-0 overflow-hidden">{children}</motion.div>
+);
+const FinalWrap = ({ children }) => (
+  <motion.div initial={{ opacity: 0, scale: 1.1 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 1.2, ease: EASE_OUT_EXPO }} className="absolute inset-0 overflow-hidden">{children}</motion.div>
+);
+const OutroWrap = ({ children }) => (
+  <motion.div initial={{ opacity: 0, filter: 'blur(15px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 1.2, ease: EASE_OUT_EXPO }} className="absolute inset-0 overflow-hidden">{children}</motion.div>
+);
+const Vignette = () => <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.35) 100%)', zIndex: 40 }} />;
+
+/* ЗЕРНИСТОСТЬ — теперь через CSS-класс с гарантированной работой */
+const Grain = () => <div className="grain-overlay" />;
+
+/* ========== СЦЕНА 1: INTRO ========== */
+function Intro() {
+  return (
+    <IntroWrap>
+      <div className="absolute inset-0 bg-gradient-to-br from-rose-300 via-fuchsia-400 to-violet-500" />
+      <motion.div animate={{ opacity: [0.6, 0.85, 0.6] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }} className="absolute inset-0"
+        style={{ background: 'radial-gradient(circle at 30% 20%, rgba(255, 200, 220, 0.5), transparent 50%), radial-gradient(circle at 70% 80%, rgba(180, 130, 255, 0.4), transparent 50%)' }} />
+      <FloatingDecorations />
+      <Vignette /><Grain />
+      <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 0.06, scale: 1 }} transition={{ delay: 0.3, duration: 1.5 }} className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="text-white font-black" style={{ fontSize: '70vh', lineHeight: 1, letterSpacing: '-0.05em' }}>22</div>
+      </motion.div>
+      <div className="relative h-full flex flex-col items-center justify-center p-6 text-center" style={{ zIndex: 10 }}>
+        <motion.div initial={{ scale: 0.3, opacity: 0, filter: 'blur(20px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 1.2, ease: EASE_OUT_EXPO, delay: 0.3 }} className="relative">
+          <div className="text-white font-black leading-none" style={{ fontSize: 'clamp(120px, 38vw, 180px)', letterSpacing: '-0.05em', textShadow: '0 10px 40px rgba(76, 29, 149, 0.5), 0 4px 12px rgba(0,0,0,0.2)' }}>{AGE}</div>
+          <motion.div initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1, rotate: 360 }} transition={{ opacity: { delay: 1.2, duration: 0.6 }, scale: { delay: 1.2, duration: 0.6, ease: EASE_SPRING }, rotate: { duration: 14, repeat: Infinity, ease: 'linear' } }} className="absolute -top-3 -right-6">
+            <Emoji3D src={ICONS.sparkles} size={42} />
+          </motion.div>
+          <motion.div initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1, rotate: -360 }} transition={{ opacity: { delay: 1.4, duration: 0.6 }, scale: { delay: 1.4, duration: 0.6, ease: EASE_SPRING }, rotate: { duration: 10, repeat: Infinity, ease: 'linear' } }} className="absolute -bottom-2 -left-6">
+            <Emoji3D src={ICONS.glowingStar} size={32} />
+          </motion.div>
+        </motion.div>
+        <motion.div initial={{ y: 30, opacity: 0, filter: 'blur(8px)' }} animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }} transition={{ delay: 0.9, duration: 0.9, ease: EASE_OUT_EXPO }} className="mt-8">
+          <h1 className="text-white font-bold" style={{ fontSize: 'clamp(28px, 8vw, 38px)', letterSpacing: '-0.02em', textShadow: '0 4px 20px rgba(76, 29, 149, 0.6)' }}>С Днём Рождения</h1>
+        </motion.div>
+        <motion.div initial={{ y: 30, opacity: 0, filter: 'blur(8px)' }} animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }} transition={{ delay: 1.2, duration: 0.9, ease: EASE_OUT_EXPO }} className="mt-3 flex items-center gap-3">
+          <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.5, duration: 0.6 }} className="h-px w-8 bg-white/60 origin-right" />
+          <p className="text-white font-light italic" style={{ fontSize: 'clamp(22px, 6vw, 28px)', letterSpacing: '0.05em', textShadow: '0 4px 20px rgba(76, 29, 149, 0.6)' }}>{NAME}</p>
+          <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.5, duration: 0.6 }} className="h-px w-8 bg-white/60 origin-left" />
+        </motion.div>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.4, duration: 1 }} className="absolute text-white/85 text-xs flex items-center gap-2 tracking-widest uppercase" style={{ bottom: 'max(60px, calc(40px + env(safe-area-inset-bottom)))' }}>
+          свайп <motion.span animate={{ x: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}>→</motion.span>
+        </motion.div>
+      </div>
+    </IntroWrap>
+  );
+}
+function FloatingDecorations() {
+  const items = useMemo(() => {
+    const sources = [ICONS.cake, ICONS.balloon, ICONS.gift, ICONS.cupcake, ICONS.sparklingHeart, ICONS.shortcake, ICONS.ribbon, ICONS.lollipop, ICONS.twoHearts, ICONS.partyPopper];
+    return Array.from({ length: 14 }).map((_, i) => ({
+      id: i, src: sources[i % sources.length], left: Math.random() * 95,
+      delay: Math.random() * 10, duration: 14 + Math.random() * 8, size: 32 + Math.random() * 28,
+      drift: (Math.random() - 0.5) * 60, blur: Math.random() > 0.6 ? 1.5 : 0, opacity: 0.55 + Math.random() * 0.35,
+    }));
+  }, []);
+  return (
+    <div className="absolute inset-0 pointer-events-none">
+      {items.map(it => (
+        <motion.div key={it.id} initial={{ y: '110vh', x: 0, opacity: 0, rotate: 0 }}
+          animate={{ y: '-15vh', x: it.drift, opacity: [0, it.opacity, it.opacity, 0], rotate: [0, 360] }}
+          transition={{ duration: it.duration, delay: it.delay, repeat: Infinity, ease: 'linear' }}
+          style={{ left: `${it.left}%`, filter: it.blur ? `blur(${it.blur}px)` : 'none' }} className="absolute">
+          <Emoji3D src={it.src} size={it.size} />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* ========== СЦЕНА 2: ТОРТ ========== */
+function CakeScene({ setCanAdvance }) {
+  const [phase, setPhase] = useState('intro');
+  const [first, setFirst] = useState(Array(5).fill(true));
+  const [second, setSecond] = useState(Array(17).fill(true));
+  const firstAllOut = first.every(c => !c);
+  const secondAllOut = second.every(c => !c);
+  const isDark = ['lights-off', 'blow-5', 'banner-5', 'blow-17'].includes(phase);
+
+  useEffect(() => { setCanAdvance(false); return () => setCanAdvance(true); }, [setCanAdvance]);
+  useEffect(() => {
+    if (phase === 'blow-5' && firstAllOut) {
+      const t = setTimeout(() => setPhase('banner-5'), 800);
+      return () => clearTimeout(t);
+    }
+  }, [phase, firstAllOut]);
+  useEffect(() => {
+    if (phase === 'blow-17' && secondAllOut) {
+      const t = setTimeout(() => setPhase('success'), 700);
+      return () => clearTimeout(t);
+    }
+  }, [phase, secondAllOut]);
+  useEffect(() => { if (phase === 'success') setCanAdvance(true); }, [phase, setCanAdvance]);
+
+  const handleIntroTap = () => {
+    if (phase === 'intro') { setPhase('lights-off'); setTimeout(() => setPhase('blow-5'), 2400); }
+  };
+  const blowFirst = i => phase === 'blow-5' && setFirst(c => c.map((v, j) => (j === i ? false : v)));
+  const blowSecond = i => phase === 'blow-17' && setSecond(c => c.map((v, j) => (j === i ? false : v)));
+
+  return (
+    <CakeWrap>
+      <motion.div animate={{ opacity: isDark ? 0 : 1 }} transition={{ duration: 1.6, ease: 'easeInOut' }} className="absolute inset-0">
+        <div className="absolute inset-0 bg-gradient-to-b from-amber-200 via-orange-300 to-rose-400" />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(255, 240, 200, 0.6), transparent 60%)' }} />
+      </motion.div>
+      <motion.div animate={{ opacity: isDark ? 1 : 0 }} transition={{ duration: 1.6, ease: 'easeInOut' }} className="absolute inset-0">
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950" />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(255, 200, 100, 0.12), transparent 50%)' }} />
+      </motion.div>
+      {isDark ? <DarkRoomStars /> : <Embers />}
+      <Vignette /><Grain />
+      <div className="relative h-full flex flex-col items-center justify-center p-4" style={{ zIndex: 10 }}>
+        <AnimatePresence mode="wait">
+          {phase === 'intro' && (
+            <motion.div key="intro" initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.94, filter: 'blur(8px)' }} transition={{ duration: 0.8, ease: EASE_OUT_EXPO }} className="flex flex-col items-center">
+              <div className="flex items-center gap-2 mb-2 text-rose-900"><Cake className="w-5 h-5" strokeWidth={2.5} /><h2 className="font-bold text-xl tracking-tight">Загадай желание</h2></div>
+              <p className="text-rose-900/60 text-xs mb-8 tracking-wide">тапни любую свечку, чтобы начать</p>
+              <CakeVisual candles={first} onBlow={handleIntroTap} mode="big" />
+            </motion.div>
+          )}
+          {phase === 'lights-off' && (
+            <motion.div key="msg" initial={{ opacity: 0, scale: 0.85, filter: 'blur(12px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 1.05, filter: 'blur(12px)' }} transition={{ duration: 0.7, ease: EASE_OUT_EXPO }} className="text-center">
+              <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-7 shadow-2xl mx-4 max-w-xs relative overflow-hidden" style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.4) inset' }}>
+                <motion.div initial={{ x: '-100%' }} animate={{ x: '200%' }} transition={{ duration: 1.8, delay: 0.4, ease: EASE_OUT_EXPO }} className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+                <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.2, duration: 0.7, ease: EASE_SPRING }} className="mb-3 flex justify-center">
+                  <motion.div animate={{ y: [0, -3, 0] }} transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}><Emoji3D src={ICONS.candle} size={72} /></motion.div>
+                </motion.div>
+                <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.6 }} className="text-rose-900 font-bold text-xl leading-tight">Подожди...</motion.p>
+                <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.6 }} className="text-rose-700/80 mt-2 text-sm">сейчас выключим свет</motion.p>
+              </div>
+            </motion.div>
+          )}
+          {phase === 'blow-5' && (
+            <motion.div key="blow5" initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.94, filter: 'blur(8px)' }} transition={{ duration: 0.8, ease: EASE_OUT_EXPO, delay: 0.3 }} className="flex flex-col items-center">
+              <div className="flex items-center gap-2 mb-2 text-yellow-50"><Cake className="w-5 h-5" strokeWidth={2.5} /><h2 className="font-bold text-xl tracking-tight">Загадай желание</h2></div>
+              <p className="text-white/60 text-xs mb-8 tracking-wide">задуй все свечи · {first.filter(c => !c).length}/5</p>
+              <CakeVisual candles={first} onBlow={blowFirst} mode="big" />
+            </motion.div>
+          )}
+          {phase === 'banner-5' && (
+            <motion.div key="banner" initial={{ opacity: 0, scale: 0.6, filter: 'blur(12px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 1.1, filter: 'blur(10px)' }} transition={{ duration: 0.8, ease: EASE_OUT_EXPO }} className="text-center">
+              <div className="bg-white rounded-3xl p-7 shadow-2xl mx-4 relative overflow-hidden" style={{ boxShadow: '0 25px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.5) inset' }}>
+                <motion.div initial={{ x: '-100%' }} animate={{ x: '200%' }} transition={{ duration: 1.6, delay: 0.5, ease: EASE_OUT_EXPO }} className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-yellow-200/50 to-transparent pointer-events-none" />
+                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, duration: 0.6, ease: EASE_SPRING }} className="text-5xl mb-3">🤨</motion.div>
+                <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.6 }} className="text-rose-900 font-bold text-xl leading-tight">Эй, тебе ведь не 5 лет!</motion.p>
+                <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 0.6 }} className="text-rose-700 mt-3 text-sm leading-relaxed">Задуй ещё 17 свечей,<br />тогда и желание сбудется 😏</motion.p>
+              </div>
+              <motion.button initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.85, duration: 0.6 }} onClick={() => setPhase('blow-17')} whileTap={{ scale: 0.96 }} className="mt-6 bg-rose-900 text-white px-8 py-3.5 rounded-full font-semibold shadow-xl tracking-wide text-sm" style={{ boxShadow: '0 12px 30px rgba(127, 29, 29, 0.5)' }}>Хорошо, продолжим →</motion.button>
+            </motion.div>
+          )}
+          {phase === 'blow-17' && (
+            <motion.div key="blow17" initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.94, filter: 'blur(8px)' }} transition={{ duration: 0.8, ease: EASE_OUT_EXPO }} className="flex flex-col items-center">
+              <h2 className="text-yellow-50 font-bold text-xl tracking-tight mb-1">Финальный рывок!</h2>
+              <p className="text-white/60 text-xs mb-6 tracking-wide">осталось · {second.filter(c => c).length}</p>
+              <CakeVisual candles={second} onBlow={blowSecond} mode="many" />
+            </motion.div>
+          )}
+          {phase === 'success' && (
+            <motion.div key="success" initial={{ opacity: 0, scale: 0.85, filter: 'blur(12px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ delay: 0.3, duration: 0.9, ease: EASE_OUT_EXPO }} className="text-center px-6">
+              <motion.div animate={{ scale: [1, 1.08, 1], rotate: [0, 6, 0, -6, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }} className="mb-5 flex justify-center"><Emoji3D src={ICONS.dizzy} size={110} /></motion.div>
+              <motion.h2 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.7 }} className="text-rose-900 font-bold tracking-tight" style={{ fontSize: 'clamp(24px, 7vw, 30px)' }}>Желание загадано!</motion.h2>
+              <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.7 }} className="text-rose-800/80 mt-3 text-sm">пусть всё обязательно сбудется</motion.p>
+              <motion.p animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 2.5, repeat: Infinity }} className="text-rose-700/70 mt-8 text-xs tracking-widest uppercase">свайпай дальше →</motion.p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      {phase === 'success' && <Confetti />}
+    </CakeWrap>
+  );
+}
+function CakeVisual({ candles, onBlow, mode }) {
+  const candleColors = [
+    { from: 'from-pink-200', to: 'to-pink-400', stripe: 'bg-pink-300' },
+    { from: 'from-purple-200', to: 'to-purple-400', stripe: 'bg-purple-300' },
+    { from: 'from-yellow-200', to: 'to-amber-400', stripe: 'bg-yellow-300' },
+    { from: 'from-sky-200', to: 'to-blue-400', stripe: 'bg-sky-300' },
+    { from: 'from-emerald-200', to: 'to-green-400', stripe: 'bg-emerald-300' },
+  ];
+  const isBig = mode === 'big';
+  const cakeWidth = isBig ? 290 : 310;
+  const candleW = isBig ? 11 : 6;
+  const candleH = isBig ? 44 : 30;
+  const tapPad = isBig ? 'px-3 py-2.5' : 'px-2 py-2';
+  const gap = isBig ? 'gap-3' : 'gap-1.5';
+  const rows = isBig ? [candles.map((lit, i) => ({ lit, i }))] : (() => {
+    const arr = candles.map((lit, i) => ({ lit, i }));
+    const half = Math.ceil(arr.length / 2);
+    return [arr.slice(0, half), arr.slice(half)];
+  })();
+  return (
+    <div className="relative flex flex-col items-center">
+      <div className="flex flex-col items-center mb-1 relative z-10">
+        {rows.map((row, ri) => (
+          <div key={ri} className={`flex justify-center ${gap}`}>
+            {row.map(({ lit, i }) => {
+              const c = candleColors[i % 5];
+              return (
+                <button key={i} onClick={() => lit && onBlow(i)} className={`relative flex flex-col items-center ${tapPad} cursor-pointer`} style={{ touchAction: 'manipulation', background: 'transparent', border: 'none' }}>
+                  <AnimatePresence>
+                    {lit && (
+                      <>
+                        <motion.div initial={{ scale: 0, opacity: 0 }} animate={{ scale: [1, 1.4, 1], opacity: 0.7 }} exit={{ opacity: 0 }} transition={{ scale: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' } }} className="absolute rounded-full bg-yellow-300 blur-md" style={{ width: isBig ? 18 : 12, height: isBig ? 18 : 12, top: 4 }} />
+                        <motion.div initial={{ scale: 0 }} animate={{ scale: [1, 1.15, 1] }} exit={{ scale: 0, y: -25, opacity: 0 }} transition={{ scale: { duration: 0.8, repeat: Infinity, ease: 'easeInOut' } }} className="bg-gradient-to-t from-orange-500 via-yellow-300 to-yellow-100 rounded-full mb-0.5 relative z-10" style={{ width: isBig ? 10 : 7, height: isBig ? 16 : 11, boxShadow: '0 0 12px rgba(252, 211, 77, 0.9)' }} />
+                      </>
+                    )}
+                  </AnimatePresence>
+                  {!lit && <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 0.6, y: 0 }} className="bg-gray-400 rounded-full mb-0.5" style={{ width: 3, height: 3 }} />}
+                  <div className={`bg-gradient-to-b ${c.from} ${c.to} rounded-sm relative overflow-hidden shadow-md`} style={{ width: candleW, height: candleH }}>
+                    <div className={`absolute inset-x-0 ${c.stripe}`} style={{ top: '30%', height: 1.5, opacity: 0.6 }} />
+                    <div className={`absolute inset-x-0 ${c.stripe}`} style={{ top: '60%', height: 1.5, opacity: 0.6 }} />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <div className="relative" style={{ width: cakeWidth }}>
+        <div className="h-16 bg-gradient-to-b from-pink-100 via-pink-200 to-pink-300 rounded-t-2xl border-t-4 border-white relative overflow-hidden shadow-inner">
+          <div className="absolute inset-x-0 top-0 h-3 bg-white" />
+          <div className="absolute top-3 inset-x-0 flex justify-around">
+            {[...Array(8)].map((_, i) => <div key={i} className="bg-white rounded-b-full" style={{ width: 8, height: 4 + (i % 3) * 3 }} />)}
+          </div>
+          <div className="absolute top-9 left-0 right-0 flex justify-around px-3">
+            {[0,1,2,3,4,5].map(i => (
+              <div key={i} className="relative">
+                <div className="w-2.5 h-2.5 bg-gradient-to-br from-rose-400 to-rose-600 rounded-full shadow-sm" />
+                <div className="absolute top-0 left-0.5 w-1 h-1 bg-rose-200 rounded-full opacity-70" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="h-20 bg-gradient-to-b from-rose-300 via-rose-400 to-rose-600 relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-b from-rose-200 to-rose-300" />
+          <div className="absolute top-1/2 -translate-y-1/2 inset-x-0 h-3 bg-gradient-to-b from-pink-200/30 to-pink-300/30 border-y border-pink-200/40" />
+          <div className="absolute top-3 inset-x-0 flex justify-around px-4">
+            {[...Array(7)].map((_, i) => <div key={i} className={`rounded-full ${['bg-yellow-200', 'bg-pink-100', 'bg-purple-200'][i % 3]}`} style={{ width: 4, height: 4 }} />)}
+          </div>
+        </div>
+        <div className="h-3 bg-gradient-to-b from-rose-700 to-rose-900 rounded-b-2xl" />
+        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 rounded-full bg-black/20 blur-md" style={{ width: cakeWidth + 30 }} />
+      </div>
+    </div>
+  );
+}
+function DarkRoomStars() {
+  const stars = useMemo(() => Array.from({ length: 35 }).map((_, i) => ({
+    id: i, top: Math.random() * 100, left: Math.random() * 100, size: Math.random() * 2 + 0.5, delay: Math.random() * 4, duration: 2.5 + Math.random() * 3,
+  })), []);
+  return (
+    <div className="absolute inset-0 pointer-events-none">
+      {stars.map(s => (
+        <motion.div key={s.id} animate={{ opacity: [0.15, 0.9, 0.15] }} transition={{ duration: s.duration, delay: s.delay, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ top: `${s.top}%`, left: `${s.left}%`, width: s.size, height: s.size, boxShadow: '0 0 4px rgba(255, 255, 200, 0.8)' }} className="absolute bg-yellow-50 rounded-full" />
+      ))}
+    </div>
+  );
+}
+function Embers() {
+  const items = useMemo(() => Array.from({ length: 10 }).map((_, i) => ({
+    id: i, left: Math.random() * 100, delay: Math.random() * 5, duration: 5 + Math.random() * 4, size: 2 + Math.random() * 3,
+  })), []);
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {items.map(e => (
+        <motion.div key={e.id} initial={{ y: '110vh', opacity: 0 }} animate={{ y: '-10vh', opacity: [0, 0.9, 0.9, 0] }} transition={{ duration: e.duration, delay: e.delay, repeat: Infinity, ease: 'linear' }}
+          style={{ left: `${e.left}%`, width: e.size, height: e.size, boxShadow: '0 0 8px rgba(252, 211, 77, 0.9)' }} className="absolute bg-yellow-300 rounded-full" />
+      ))}
+    </div>
+  );
+}
+function Confetti() {
+  const pieces = useMemo(() => Array.from({ length: 35 }).map((_, i) => ({
+    id: i, left: Math.random() * 100, delay: Math.random() * 0.6,
+    color: ['bg-pink-400', 'bg-yellow-300', 'bg-purple-400', 'bg-rose-400', 'bg-cyan-300'][i % 5], rotate: Math.random() * 720, drift: (Math.random() - 0.5) * 80,
+  })), []);
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 20 }}>
+      {pieces.map(p => (
+        <motion.div key={p.id} initial={{ y: -20, x: 0, opacity: 1, rotate: 0 }} animate={{ y: '110vh', x: p.drift, opacity: 0, rotate: p.rotate }} transition={{ duration: 3.2, delay: p.delay, ease: [0.4, 0, 0.6, 1] }}
+          style={{ left: `${p.left}%` }} className={`absolute top-0 w-2 h-3 ${p.color} rounded-sm shadow-md`} />
+      ))}
+    </div>
+  );
+}
+
+/* ========== СЦЕНА 3: ПОЖЕЛАНИЯ ========== */
+function Wishes({ onComplete }) {
+  const [idx, setIdx] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const isLast = idx === WISHES.length - 1;
+  const next = () => { if (!isLast) setIdx(i => i + 1); else if (!finished) setFinished(true); };
+  useEffect(() => {
+    if (finished) { const t = setTimeout(() => onComplete?.(), 3200); return () => clearTimeout(t); }
+  }, [finished, onComplete]);
+  const stars = useMemo(() => Array.from({ length: 70 }).map((_, i) => ({
+    id: i, top: Math.random() * 100, left: Math.random() * 100, size: Math.random() * 2 + 0.5, delay: Math.random() * 4, duration: 2 + Math.random() * 3,
+  })), []);
+  const shootingStars = useMemo(() => Array.from({ length: 4 }).map((_, i) => ({
+    id: i, top: 5 + Math.random() * 40, delay: i * 3.5 + Math.random() * 2, length: 80 + Math.random() * 60,
+  })), []);
+  return (
+    <WishesWrap>
+      <div className="absolute inset-0 bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-950" />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 30% 20%, rgba(139, 92, 246, 0.25), transparent 60%), radial-gradient(ellipse at 70% 80%, rgba(236, 72, 153, 0.2), transparent 60%)' }} />
+      <div className="absolute inset-0">
+        {stars.map(s => (
+          <motion.div key={s.id} animate={{ opacity: [0.2, 1, 0.2], scale: [1, 1.2, 1] }} transition={{ duration: s.duration, delay: s.delay, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ top: `${s.top}%`, left: `${s.left}%`, width: s.size, height: s.size, boxShadow: '0 0 4px rgba(255, 255, 255, 0.8)' }} className="absolute bg-white rounded-full" />
+        ))}
+        {shootingStars.map(s => (
+          <motion.div key={s.id} initial={{ x: '-15vw', y: 0, opacity: 0 }} animate={{ x: '115vw', y: 200, opacity: [0, 1, 1, 0] }} transition={{ duration: 2, delay: s.delay, repeat: Infinity, repeatDelay: 7, ease: [0.4, 0, 0.6, 1] }}
+            style={{ top: `${s.top}%` }} className="absolute">
+            <div className="relative flex items-center" style={{ transform: 'rotate(20deg)' }}>
+              <div className="h-[2px] rounded-full" style={{ width: s.length, background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 30%, rgba(255,255,255,0.7) 70%, white 100%)', filter: 'blur(0.5px)' }} />
+              <div className="w-2 h-2 rounded-full bg-white -ml-0.5" style={{ boxShadow: '0 0 8px white, 0 0 16px rgba(255, 255, 255, 0.8), 0 0 24px rgba(186, 230, 253, 0.6)' }} />
+            </div>
+          </motion.div>
+        ))}
+      </div>
+      <Vignette /><Grain />
+      <div className="relative h-full flex flex-col items-center justify-center p-6" style={{ zIndex: 10 }}>
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="flex items-center gap-2.5 mb-2">
+          <Emoji3D src={ICONS.glowingStar} size={20} />
+          <h2 className="text-white font-bold text-xl tracking-tight">Пожелания со звёзд</h2>
+          <Emoji3D src={ICONS.glowingStar} size={20} />
+        </motion.div>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.6 }} className="text-white/50 text-xs mb-8 tracking-widest font-medium">
+          {String(idx + 1).padStart(2, '0')} / {String(WISHES.length).padStart(2, '0')}
+        </motion.p>
+        <div className="relative w-full max-w-xs h-64" onClick={next} style={{ cursor: finished ? 'default' : 'pointer' }}>
+          <div className="absolute inset-0 bg-white/5 rounded-3xl rotate-3 translate-y-3 backdrop-blur-sm border border-white/10" />
+          <div className="absolute inset-0 bg-white/10 rounded-3xl -rotate-2 translate-y-1.5 backdrop-blur-sm border border-white/15" />
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div key={idx} initial={{ x: 320, rotate: 14, opacity: 0 }} animate={{ x: 0, rotate: 0, opacity: 1 }} exit={{ x: -320, rotate: -14, opacity: 0 }} transition={{ duration: 0.55, ease: [0.32, 0.72, 0, 1] }}
+              className="absolute inset-0 rounded-3xl shadow-2xl flex items-center justify-center p-7" style={{ background: 'linear-gradient(135deg, #fefefe 0%, #f5f3ff 100%)', boxShadow: '0 25px 60px rgba(76, 29, 149, 0.5), 0 0 0 1px rgba(255,255,255,0.3) inset' }}>
+              <div className="text-center flex flex-col items-center">
+                <motion.div animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.05, 1] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }} className="mb-4">
+                  <Emoji3D src={ICONS.glowingStar} size={56} />
+                </motion.div>
+                <p className="text-purple-950 font-medium leading-relaxed" style={{ fontSize: 'clamp(15px, 4.2vw, 17px)' }}>{WISHES[idx]}</p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <AnimatePresence mode="wait">
+          {!finished ? (
+            <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: [0.4, 0.9, 0.4] }} exit={{ opacity: 0 }} transition={{ opacity: { duration: 2.5, repeat: Infinity, ease: 'easeInOut' } }} className="text-white/70 text-xs mt-10 tracking-widest uppercase">
+              {isLast ? 'тапни ещё раз' : 'тапни для следующего'}
+            </motion.p>
+          ) : (
+            <motion.div key="done" initial={{ opacity: 0, y: 10, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.7 }} className="mt-10 flex items-center gap-3">
+              <Emoji3D src={ICONS.sparkles} size={18} />
+              <motion.p animate={{ opacity: [0.6, 1, 0.6] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }} className="text-yellow-200/90 text-xs tracking-widest uppercase">это все пожелания</motion.p>
+              <Emoji3D src={ICONS.sparkles} size={18} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </WishesWrap>
+  );
+}
+
+/* ========== СЦЕНА 4: ЯЗЫКИ — ИСПРАВЛЕНО (justify-between, заполняют весь экран) ========== */
+function Languages() {
+  const rows = useMemo(() => {
+    const r = [];
+    for (let i = 0; i < 9; i++) {
+      const shuffled = [...LOVE_PHRASES].sort(() => Math.random() - 0.5);
+      r.push({
+        phrases: shuffled,
+        direction: i % 2 === 0 ? 'left' : 'right',
+        duration: 28 + (i % 4) * 9,
+        opacity: i === 4 ? 1 : 0.35 + (i % 3) * 0.18,
+        size: i === 4 ? 'text-3xl' : i % 2 === 0 ? 'text-xl' : 'text-base',
+        weight: i === 4 ? 'font-black' : 'font-bold',
+      });
+    }
+    return r;
+  }, []);
+
+  return (
+    <LanguagesWrap>
+      <div className="absolute inset-0 bg-gradient-to-b from-rose-600 via-rose-700 to-rose-900" />
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(244, 63, 94, 0.4), transparent 70%)' }} />
+
+      {/* justify-between заполняет весь экран по высоте */}
+      <div className="absolute inset-0 flex flex-col justify-between py-16">
+        {rows.map((row, i) => (
+          <Marquee key={i} {...row} sizeClass={row.size} weightClass={row.weight} highlight={i === 4} />
+        ))}
+      </div>
+
+      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-rose-900 to-transparent pointer-events-none" />
+      <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-rose-900 to-transparent pointer-events-none" />
+
+      <Vignette /><Grain />
+    </LanguagesWrap>
+  );
+}
+
+function Marquee({ phrases, direction, duration, opacity, sizeClass, weightClass, highlight }) {
+  const items = [...phrases, ...phrases, ...phrases];
+  const from = direction === 'left' ? '0%' : '-66%';
+  const to = direction === 'left' ? '-66%' : '0%';
+  return (
+    <motion.div animate={{ x: [from, to] }} transition={{ duration, repeat: Infinity, ease: 'linear' }}
+      style={{ opacity, willChange: 'transform' }}
+      className={`flex whitespace-nowrap ${sizeClass} ${weightClass} text-white tracking-tight`}>
+      {items.map((p, i) => (
+        <span key={i} className="px-4 flex items-center gap-3">
+          <span className={highlight ? 'drop-shadow-lg' : ''}>{p}</span>
+          <Heart className={`${highlight ? 'w-5 h-5' : 'w-3 h-3'} text-white`} fill={true} style={{ opacity: 0.9 }} />
+        </span>
+      ))}
+    </motion.div>
+  );
+}
+
+/* ========== СЦЕНА 5: ПРЕДСКАЗАНИЯ ========== */
+function Predictions() {
+  const [flipped, setFlipped] = useState([false, false, false, false]);
+  const [showBanner, setShowBanner] = useState(false);
+  const flip = i => { if (flipped[i]) return; setFlipped(f => f.map((v, j) => (j === i ? true : v))); };
+  const allFlipped = flipped.every(v => v);
+  useEffect(() => {
+    if (allFlipped) { const t = setTimeout(() => setShowBanner(true), 3500); return () => clearTimeout(t); }
+  }, [allFlipped]);
+  const sparkles = useMemo(() => Array.from({ length: 20 }).map((_, i) => ({
+    id: i, top: Math.random() * 100, left: Math.random() * 100, delay: Math.random() * 5, duration: 2.5 + Math.random() * 2, size: 8 + Math.random() * 8,
+  })), []);
+  return (
+    <PredictionsWrap>
+      <div className="absolute inset-0 bg-gradient-to-br from-violet-950 via-fuchsia-950 to-purple-950" />
+      <motion.div animate={{ x: [0, 40, 0], y: [0, -25, 0], scale: [1, 1.1, 1] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} className="absolute top-0 left-0 w-96 h-96 bg-fuchsia-500/25 rounded-full blur-3xl" />
+      <motion.div animate={{ x: [0, -35, 0], y: [0, 35, 0], scale: [1, 1.15, 1] }} transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }} className="absolute bottom-0 right-0 w-96 h-96 bg-violet-500/25 rounded-full blur-3xl" />
+      {sparkles.map(s => (
+        <motion.div key={s.id} animate={{ opacity: [0, 1, 0], scale: [0.4, 1.3, 0.4] }} transition={{ duration: s.duration, delay: s.delay, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ top: `${s.top}%`, left: `${s.left}%` }} className="absolute pointer-events-none">
+          <Emoji3D src={ICONS.sparkles} size={s.size} />
+        </motion.div>
+      ))}
+      <Vignette /><Grain />
+      <div className="relative h-full flex flex-col items-center justify-center p-4" style={{ zIndex: 10 }}>
+        <AnimatePresence mode="wait">
+          {!showBanner ? (
+            <motion.div key="cards" initial={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.85, filter: 'blur(12px)' }} transition={{ duration: 0.7, ease: EASE_OUT_EXPO }} className="flex flex-col items-center w-full">
+              <motion.h2 initial={{ y: -10, opacity: 0, filter: 'blur(8px)' }} animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 0.7, ease: EASE_OUT_EXPO }} className="text-white font-bold text-xl tracking-tight mb-1">Предсказания на сегодня</motion.h2>
+              <motion.div initial={{ y: -5, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.6 }} className="flex items-center gap-2 mb-7">
+                <p className="text-white/55 text-xs tracking-wide">переверни все 4 карты</p>
+                <Emoji3D src={ICONS.crystalBall} size={20} />
+              </motion.div>
+              <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
+                {PredictionsConfig.map((p, i) => (
+                  <motion.div key={i} initial={{ y: 40, opacity: 0, filter: 'blur(8px)' }} animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }} transition={{ delay: 0.2 + i * 0.1, duration: 0.7, ease: EASE_OUT_EXPO }}
+                    onClick={() => flip(i)} whileTap={!flipped[i] ? { scale: 0.95 } : {}} className={!flipped[i] ? 'cursor-pointer' : ''} style={{ perspective: 1200, height: 200 }}>
+                    <motion.div animate={{ rotateY: flipped[i] ? 180 : 0 }} transition={{ duration: 0.8, ease: EASE_OUT_EXPO }} className="relative w-full h-full" style={{ transformStyle: 'preserve-3d' }}>
+                      <div className="absolute inset-0 rounded-2xl flex items-center justify-center shadow-2xl border" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', background: 'linear-gradient(135deg, #6b21a8 0%, #a21caf 50%, #831843 100%)', borderColor: 'rgba(253, 224, 71, 0.4)', boxShadow: '0 12px 40px rgba(112, 26, 117, 0.5), inset 0 1px 0 rgba(255,255,255,0.15)' }}>
+                        <div className="absolute top-2 left-2 text-yellow-200/40 text-xs">✦</div>
+                        <div className="absolute top-2 right-2 text-yellow-200/40 text-xs">✦</div>
+                        <div className="absolute bottom-2 left-2 text-yellow-200/40 text-xs">✦</div>
+                        <div className="absolute bottom-2 right-2 text-yellow-200/40 text-xs">✦</div>
+                        <div className="text-center flex flex-col items-center">
+                          <Emoji3D src={ICONS.sparkles} size={48} />
+                          <div className="text-yellow-200/90 text-2xl mt-2 font-serif italic">?</div>
+                        </div>
+                      </div>
+                      <div className="absolute inset-0 rounded-2xl p-3 flex flex-col items-center justify-center shadow-2xl border-2"
+                        style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)', background: 'linear-gradient(135deg, #fef3c7 0%, #fce7f3 100%)', borderColor: '#fbbf24', boxShadow: '0 12px 40px rgba(251, 191, 36, 0.3)' }}>
+                        <div className="mb-2"><Emoji3D src={p.icon} size={56} /></div>
+                        <p className="text-purple-950 font-medium text-center leading-snug" style={{ fontSize: '11.5px' }}>{p.text}</p>
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                ))}
+              </div>
+              {allFlipped && (
+                <motion.p initial={{ opacity: 0, y: 5 }} animate={{ opacity: [0.4, 0.9, 0.4], y: 0 }} transition={{ opacity: { duration: 2, repeat: Infinity, ease: 'easeInOut' }, y: { duration: 0.5 } }} className="text-yellow-200/80 text-xs mt-6 tracking-widest uppercase">читай внимательно...</motion.p>
+              )}
+            </motion.div>
+          ) : (
+            <motion.div key="banner" initial={{ opacity: 0, scale: 0.7, filter: 'blur(16px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EASE_OUT_EXPO }} className="text-center px-6">
+              <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.2, duration: 1, ease: EASE_SPRING }} className="inline-block mb-6 relative">
+                <motion.div animate={{ scale: [1, 1.1, 1], rotate: [0, 12, -12, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}>
+                  <Emoji3D src={ICONS.crystalBall} size={100} />
+                </motion.div>
+              </motion.div>
+              <motion.h2 initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.8 }} className="text-white font-bold tracking-tight" style={{ fontSize: 'clamp(26px, 7.5vw, 32px)', textShadow: '0 4px 30px rgba(253, 224, 71, 0.4)' }}>Звёзды что-то знают...</motion.h2>
+              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.85, duration: 0.8 }} className="text-yellow-200/90 text-base mt-5 italic font-light">скоро всё узнаешь</motion.p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </PredictionsWrap>
+  );
+}
+
+/* ========== СЦЕНА 6: ФИНАЛ — ИСПРАВЛЕНО (настоящая <button>) ========== */
+function Final() {
+  const [tapped, setTapped] = useState(false);
+  const hearts = useMemo(() => Array.from({ length: 14 }).map((_, i) => ({
+    id: i, left: Math.random() * 100, delay: Math.random() * 5, duration: 7 + Math.random() * 5, size: 12 + Math.random() * 18,
+  })), []);
+
+  const handleTap = (e) => {
+    if (e) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+    if (!tapped) setTapped(true);
+  };
+
+  return (
+    <FinalWrap>
+      <div className="absolute inset-0 bg-gradient-to-b from-rose-500 via-rose-700 to-rose-950" />
+      <motion.div animate={{ opacity: [0.5, 0.8, 0.5] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 40%, rgba(252, 165, 165, 0.4), transparent 60%)' }} />
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {hearts.map(h => (
+          <motion.div key={h.id} initial={{ y: '110vh', opacity: 0 }} animate={{ y: '-10vh', opacity: [0, 0.6, 0.6, 0] }} transition={{ duration: h.duration, delay: h.delay, repeat: Infinity, ease: 'linear' }} style={{ left: `${h.left}%` }} className="absolute text-rose-200">
+            <Heart fill={true} style={{ width: h.size, height: h.size, opacity: 0.7 }} />
+          </motion.div>
+        ))}
+      </div>
+      <Vignette /><Grain />
+      <div className="relative h-full flex flex-col items-center justify-center p-6 text-center" style={{ zIndex: 10 }}>
+        
+        {/* Кликабельная зона — большой div */}
+        <div
+          onClick={handleTap}
+          onPointerDown={handleTap}
+          role="button"
+          tabIndex={0}
+          style={{ 
+            position: 'relative',
+            width: 200, 
+            height: 200,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: tapped ? 'default' : 'pointer',
+            WebkitTapHighlightColor: 'transparent',
+            touchAction: 'manipulation',
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            zIndex: 20,
+          }}
+        >
+          {/* Расходящиеся кольца */}
+          {[0, 1].map(i => (
+            <motion.div
+              key={i}
+              style={{ 
+                position: 'absolute',
+                width: 128, 
+                height: 128,
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                color: '#fecdd3',
+                pointerEvents: 'none'
+              }}
+              animate={{ scale: [1, 2.4], opacity: [0, 0.5, 0] }}
+              transition={{ duration: 3, delay: 1 + i * 1.5, repeat: Infinity, ease: 'easeOut', times: [0, 0.3, 1] }}
+            >
+              <Heart fill={true} style={{ width: 128, height: 128 }} />
+            </motion.div>
+          ))}
+          
+          {/* Свечение */}
+          <motion.div
+            style={{ 
+              position: 'absolute',
+              width: 128, 
+              height: 128,
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              pointerEvents: 'none'
+            }}
+            animate={{ opacity: [0.4, 0.7, 0.4], scale: [1, 1.15, 1] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <div style={{ width: 128, height: 128, borderRadius: '50%', background: '#fda4af', filter: 'blur(20px)', opacity: 0.6 }} />
+          </motion.div>
+          
+          {/* Само сердце */}
+          <motion.div
+            style={{ 
+              position: 'relative',
+              color: '#fda4af',
+              pointerEvents: 'none',
+              filter: 'drop-shadow(0 10px 30px rgba(244, 63, 94, 0.6))'
+            }}
+            animate={{ scale: tapped ? 0.9 : [1, 1.08, 1] }}
+            transition={tapped ? { duration: 0.4, ease: EASE_OUT_EXPO } : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <Heart fill={true} style={{ width: 128, height: 128 }} />
+          </motion.div>
+        </div>
+
+        {/* Подсказка показывается когда не тапнуто */}
+        {!tapped && (
+          <motion.p 
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: [0.4, 0.9, 0.4] }} 
+            transition={{ opacity: { duration: 2.5, repeat: Infinity, ease: 'easeInOut' } }} 
+            className="text-white/85 text-xs mt-10 tracking-widest uppercase"
+          >
+            нажми на сердце
+          </motion.p>
+        )}
+
+        {/* Контент показывается когда тапнуто */}
+        {tapped && (
+          <motion.div 
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: 1 }} 
+            transition={{ duration: 0.5 }} 
+            className="mt-10 max-w-xs flex flex-col items-center"
+          >
+            <motion.p 
+              initial={{ y: 30, opacity: 0, filter: 'blur(8px)' }} 
+              animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }} 
+              transition={{ duration: 1, ease: EASE_OUT_EXPO }} 
+              className="text-white font-medium leading-relaxed" 
+              style={{ fontSize: 'clamp(16px, 4.5vw, 18px)', textShadow: '0 4px 20px rgba(0,0,0,0.4)' }}
+            >
+              {FINAL_MESSAGE}
+            </motion.p>
+
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: [0.4, 0.9, 0.4], y: 0 }}
+              transition={{ 
+                y: { delay: 1.5, duration: 0.6 },
+                opacity: { delay: 1.5, duration: 2.5, repeat: Infinity, ease: 'easeInOut' }
+              }}
+              className="text-white/70 text-xs mt-12 tracking-widest uppercase"
+            >
+              свайпай дальше →
+            </motion.p>
+          </motion.div>
+        )}
+      </div>
+    </FinalWrap>
+  );
+}
+
+/* ========== СЦЕНА 7: OUTRO ========== */
+function Outro({ onRestart }) {
+  const sparkles = useMemo(() => Array.from({ length: 25 }).map((_, i) => ({
+    id: i, top: Math.random() * 100, left: Math.random() * 100,
+    delay: Math.random() * 5, duration: 3 + Math.random() * 3,
+    size: 1 + Math.random() * 2,
+  })), []);
+
+  return (
+    <OutroWrap>
+      <div className="absolute inset-0 bg-gradient-to-b from-rose-950 via-rose-900 to-slate-950" />
+      <motion.div animate={{ opacity: [0.4, 0.7, 0.4] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }} className="absolute inset-0" 
+        style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(244, 63, 94, 0.25), transparent 70%), radial-gradient(ellipse at 50% 80%, rgba(168, 85, 247, 0.15), transparent 60%)' }} />
+      
+      <div className="absolute inset-0">
+        {sparkles.map(s => (
+          <motion.div key={s.id}
+            animate={{ opacity: [0.1, 0.7, 0.1], scale: [1, 1.3, 1] }}
+            transition={{ duration: s.duration, delay: s.delay, repeat: Infinity, ease: 'easeInOut' }}
+            style={{
+              top: `${s.top}%`, left: `${s.left}%`,
+              width: s.size, height: s.size,
+              boxShadow: '0 0 4px rgba(255, 200, 220, 0.8)'
+            }}
+            className="absolute bg-rose-100 rounded-full" />
+        ))}
+      </div>
+
+      <Vignette /><Grain />
+
+      <div className="relative h-full flex flex-col items-center justify-center p-8 text-center" style={{ zIndex: 10 }}>
+        
+        <motion.div
+          initial={{ scale: 0, rotate: -90 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ delay: 0.3, duration: 1, ease: EASE_SPRING }}
+          className="mb-10"
+        >
+          <motion.div
+            animate={{ scale: [1, 1.05, 1] }}
+            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <Emoji3D src={ICONS.sparklingHeart} size={70} />
+          </motion.div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ delay: 0.6, duration: 1, ease: EASE_OUT_EXPO }}
+          className="flex flex-col items-center gap-4"
+        >
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ delay: 1.2, duration: 1, ease: EASE_OUT_EXPO }}
+            className="h-px w-24 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+          />
+
+          <p
+            className="text-white italic font-light"
+            style={{
+              fontSize: 'clamp(22px, 6vw, 28px)',
+              letterSpacing: '0.02em',
+              fontFamily: 'Georgia, "Playfair Display", serif',
+              textShadow: '0 4px 20px rgba(0,0,0,0.4), 0 0 40px rgba(244, 63, 94, 0.3)',
+            }}
+          >
+            {SIGNATURE}
+          </p>
+
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ delay: 1.2, duration: 1, ease: EASE_OUT_EXPO }}
+            className="h-px w-24 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+          />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.6, duration: 0.9, ease: EASE_OUT_EXPO }}
+          className="mt-8 flex items-center gap-3"
+        >
+          <div className="w-1 h-1 bg-white/50 rounded-full" />
+          <p
+            className="text-white/70 text-sm tracking-[0.3em] uppercase font-medium"
+            style={{ textShadow: '0 2px 10px rgba(0,0,0,0.4)' }}
+          >
+            {DATE}
+          </p>
+          <div className="w-1 h-1 bg-white/50 rounded-full" />
+        </motion.div>
+
+        <motion.button
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 2.4, duration: 0.9, ease: EASE_OUT_EXPO }}
+          onClick={onRestart}
+          whileTap={{ scale: 0.94 }}
+          className="mt-16 flex items-center gap-2.5 bg-white/10 backdrop-blur-md border border-white/25 rounded-full px-6 py-3.5 text-white text-xs tracking-[0.25em] uppercase font-semibold transition active:bg-white/20"
+          style={{ 
+            boxShadow: '0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.15)',
+            WebkitTapHighlightColor: 'transparent',
+            touchAction: 'manipulation',
+          }}
+        >
+          <RotateCcw className="w-3.5 h-3.5" strokeWidth={2.5} />
+          Посмотреть ещё раз
+        </motion.button>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.4 }}
+          transition={{ delay: 3, duration: 1.5 }}
+          className="absolute bottom-12 flex items-center gap-2 text-white/40 text-[10px] tracking-[0.4em] uppercase"
+        >
+          <div className="h-px w-8 bg-white/30" />
+          <span>fin</span>
+          <div className="h-px w-8 bg-white/30" />
+        </motion.div>
+      </div>
+    </OutroWrap>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<BirthdayCard />);
+</script>
+</body>
+</html>
